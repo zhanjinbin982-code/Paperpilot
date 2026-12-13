@@ -22,6 +22,7 @@ PREFERENCES = {
     'theme': ('paper', 'white', 'sepia', 'green', 'night'),
     'color': ('standard', 'accessible'),
     'companion': (True, False),
+    'auto_update': (True, False),
     'companion_bubbles': (True, False),
     'statusbar': (True, False),
     'follow': (True, False),

@@ -69,6 +69,10 @@ Name: "{userdesktop}\{#AppName}"; Filename: "{#PythonWindow}"; Parameters: "-E -
 [Run]
 Filename: "{#PythonWindow}"; Parameters: "-E -B ""{app}\agent.py"""; WorkingDir: "{app}"; Description: "打开 Paperpilot"; Flags: postinstall nowait skipifsilent
 
+#ifdef UpdateOnly
+Filename: "{#PythonWindow}"; Parameters: "-E -B ""{app}\agent.py"""; WorkingDir: "{app}"; Flags: nowait; Check: RestartRequested
+#endif
+
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\.venv"
 
@@ -79,6 +83,11 @@ const
 var
   ProgressLabel: TNewStaticText;
   LastPercent: Integer;
+
+function RestartRequested: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RESTARTAPP|0}') = '1');
+end;
 
 procedure InitializeWizard;
 begin

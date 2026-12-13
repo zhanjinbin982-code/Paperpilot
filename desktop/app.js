@@ -757,6 +757,8 @@ async function initialize() {
       if (config.release?.unread) Promise.resolve(showReleaseBubble()).catch(error => toast(problem(error), true));
       if (config.reading?.resume_reading !== false) restoreReading().catch(error => toast(problem(error), true));
     }
+    $('auto-update').checked = config.reading?.auto_update !== false;
+    if ($('auto-update').checked) setTimeout(() => checkOnlineUpdate(true), 2500);
     refreshHistory(); setInterval(pollJobs,350);
   } catch (error) { toast(problem(error),true); }
 }

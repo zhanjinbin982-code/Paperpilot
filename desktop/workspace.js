@@ -298,7 +298,62 @@ async function retryJob(job) {
   catch (error) { setBusy(false); throw error; }
 }
 
+let pendingVersion = '';
+
+function showUpdateStatus() {
+  if (!pendingVersion) return;
+  $('online-status').textContent = '已校验 ' + pendingVersion +
+    ($('auto-update').checked ? '，退出时自动安装。' : '，点击下方按钮安装。');
+  $('update-label').textContent = '升级 ' + pendingVersion;
+  $('online-check').hidden = true;
+  $('online-restart').hidden = false;
+}
+
+async function checkOnlineUpdate(background = false) {
+  const check = $('online-check');
+  if (check.disabled || pendingVersion || (background && !$('auto-update').checked)) return;
+  check.disabled = true;
+  $('online-status').textContent = '正在检查更新，发现新版后会下载并校验补丁…';
+  try {
+    const result = await call('prepare_update');
+    if (/^\d+\.\d+\.\d+$/.test(result)) {
+      pendingVersion = result;
+      showUpdateStatus();
+    } else {
+      $('online-status').textContent = result;
+    }
+  } catch (error) {
+    $('online-status').textContent = problem(error);
+  } finally {
+    check.disabled = false;
+  }
+}
+
 function initWorkspace() {
+  bind('online-check', 'click', () => checkOnlineUpdate());
+  bind('release-page', 'click', () => call('open_release_page'));
+  bind('auto-update', 'change', async event => {
+    const box = event.target;
+    box.disabled = true;
+    try {
+      await call('reading_preference', 'auto_update', box.checked);
+      showUpdateStatus();
+    } catch (error) {
+      box.checked = !box.checked;
+      throw error;
+    } finally {
+      box.disabled = false;
+    }
+    if (box.checked) await checkOnlineUpdate();
+  });
+  bind('online-restart', 'click', async () => {
+    if (state.busy || state.asking || reading.summarizing.size) {
+      $('online-status').textContent = '请先等待翻译、问答或摘要完成。';
+      return;
+    }
+    await Promise.all([workspace.saving, reading.positionQueue, annotation.queue]);
+    await call('restart_for_update');
+  });
   for (const item of all('.nav-group button')) {
     item.title = item.textContent.trim();
     item.setAttribute('aria-label',item.title);

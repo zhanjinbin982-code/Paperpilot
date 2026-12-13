@@ -75,6 +75,8 @@ if __name__ == '__main__':
     parser.add_argument('--python-archive', type=Path)
     parser.add_argument('--index-url', default='https://pypi.org/simple', help='PyPI-compatible index used while building')
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--local-only', action='store_true', help='Build without publishing')
+    parser.add_argument('--include-setup', type=Path, help='Publish full installer with the update')
     args = parser.parse_args()
     if not args.update_only and not args.webview_bootstrapper:
         parser.error('--webview-bootstrapper is required for a full installer')
@@ -83,3 +85,13 @@ if __name__ == '__main__':
           args.webview_bootstrapper.resolve(strict=True) if args.webview_bootstrapper else None,
           output, args.python_archive, args.index_url, update_only=args.update_only, offline_assets=args.offline_assets)
     print(output.resolve())
+    # Only the owner's checkout has this opt-in marker inside its private git directory.
+    if args.update_only and not args.local_only and (ROOT/'.git/paperpilot-auto-publish').is_file():
+        from publish_release import publish
+        from updater import fingerprint
+        with TemporaryDirectory() as temp:
+            requirements = Path(temp)/'requirements.txt'
+            subprocess.run(['uv', 'export', '--project', str(SUPPORT), '--locked', '--no-dev',
+                            '--no-emit-project', '--no-header', '--format', 'requirements.txt',
+                            '--output-file', str(requirements)], check=True, stdout=subprocess.DEVNULL)
+            publish(output.resolve(), fingerprint(requirements), args.include_setup)

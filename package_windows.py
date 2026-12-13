@@ -16,7 +16,7 @@ PYTHON_BUILD = '20260310'
 PYTHON_ARCHIVE = f'cpython-3.12.13%2B{PYTHON_BUILD}-x86_64-pc-windows-msvc-install_only_stripped.tar.gz'
 PYTHON_URL = f'https://github.com/astral-sh/python-build-standalone/releases/download/{PYTHON_BUILD}/{PYTHON_ARCHIVE}'
 PYTHON_SHA256 = 'a814e8406b698ad491e1073717d644479e86abf34a3d5897b4d581381b4b8164'
-APP_FILES = ('workspace_tools.py', 'desktop/workspace.js', 'desktop/workspace.css', 'agent.py', 'assistant_tools.py', 'companion_weather.py', 'credentials.py', 'desktop_app.py', 'paper_tools.py', 'pdf_tools.py', 'providers.py',
+APP_FILES = ('updater.py', 'workspace_tools.py', 'desktop/workspace.js', 'desktop/workspace.css', 'agent.py', 'assistant_tools.py', 'companion_weather.py', 'credentials.py', 'desktop_app.py', 'paper_tools.py', 'pdf_tools.py', 'providers.py',
              'reading_library.py', 'translation_jobs.py', 'windows_shortcut.py', 'desktop/index.html', 'desktop/app.css',
              'desktop/studio.css', 'desktop/studio_motion.js', 'desktop/app.js', 'desktop/reading.js', 'desktop/catalog.js', 'desktop/reader_layout.js',
              'desktop/answer_markdown.js', 'desktop/answer_chat.js', 'desktop/reading_companion.js',

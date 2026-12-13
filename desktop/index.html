@@ -57,7 +57,7 @@
   </aside>
 
   <main class="main">
-    <header class="toolbar"><div class="toolbar-leading"><button id="sidebar-toggle" class="button quiet square" type="button" aria-label="收起侧栏" aria-controls="app-sidebar" aria-expanded="true" title="收起侧栏"><span class="sidebar-glyph" aria-hidden="true"></span></button><span id="breadcrumb">论文阅读</span><button class="button quiet" id="quick-open" aria-haspopup="dialog">搜索与操作 <kbd>Ctrl K</kbd></button></div><div class="toolbar-actions"><button id="release-open" class="button quiet" type="button" title="查看当前版本的更新公告">公告<span id="release-unread" class="dot" aria-label="有新公告" hidden></span></button><button id="appearance-open" class="button quiet"><svg class="ui-icon" aria-hidden="true"><use href="#icon-appearance"/></svg>阅读外观</button><button id="active-model" class="model-pill" title="打开模型设置"><span class="dot"></span><span id="active-model-name">正在读取模型</span><span aria-hidden="true">›</span></button></div></header>
+    <header class="toolbar"><div class="toolbar-leading"><button id="sidebar-toggle" class="button quiet square" type="button" aria-label="收起侧栏" aria-controls="app-sidebar" aria-expanded="true" title="收起侧栏"><span class="sidebar-glyph" aria-hidden="true"></span></button><span id="breadcrumb">论文阅读</span><button class="button quiet" id="quick-open" aria-haspopup="dialog">搜索与操作 <kbd>Ctrl K</kbd></button></div><div class="toolbar-actions"><button id="release-open" class="button quiet" type="button" title="查看当前版本的更新公告"><span id="update-label">公告与更新</span><span id="release-unread" class="dot" aria-label="有新公告" hidden></span></button><button id="appearance-open" class="button quiet"><svg class="ui-icon" aria-hidden="true"><use href="#icon-appearance"/></svg>阅读外观</button><button id="active-model" class="model-pill" title="打开模型设置"><span class="dot"></span><span id="active-model-name">正在读取模型</span><span aria-hidden="true">›</span></button></div></header>
 
     <section id="view-translate" class="view scroll-view" hidden>
       <div class="view-heading"><h1>批量翻译</h1><p>保留 PDF 原版布局，导出中文与双语译文。</p></div>
@@ -214,7 +214,9 @@
     </section>
   </main>
 
-  <dialog id="release-dialog" aria-labelledby="release-title"><div class="card-title"><h2 id="release-title">更新公告</h2><form method="dialog"><button class="button quiet square" aria-label="关闭更新公告">×</button></form></div><p id="release-version" class="muted"></p><ul id="release-changes"></ul><form method="dialog" class="actions"><button type="button" id="update-check" class="button">检查本地更新包</button><button class="button primary">知道了</button></form></dialog>
+  <dialog id="release-dialog" aria-labelledby="release-title"><div class="card-title"><h2 id="release-title">更新公告</h2><form method="dialog"><button class="button quiet square" aria-label="关闭更新公告">×</button></form></div><p id="release-version" class="muted"></p><ul id="release-changes"></ul><label class="actions"><input type="checkbox" id="auto-update" checked>启动时自动检查并下载更新，退出时安装</label>
+    <p id="online-status" class="muted" role="status"></p>
+    <div class="actions"><button id="release-page" class="button quiet">发行页</button><button id="update-check" class="button quiet">本地校验</button><button id="online-check" class="button primary">检查更新</button><button id="online-restart" class="button primary" hidden>立即升级并重启</button></div></dialog>
 
   <dialog id="onboarding" aria-labelledby="onboarding-title">
     <header class="guide-header"><span class="mark" aria-hidden="true"></span><div><h2 id="onboarding-title">Paperpilot 新手引导</h2><p>阅读、标注、翻译和问答</p></div></header>

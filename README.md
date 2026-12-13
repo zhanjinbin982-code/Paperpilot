@@ -2,7 +2,7 @@
 
 面向 Windows 的 PDF 阅读与翻译工具。在同一窗口连续阅读原文、对照译文、做批注，并就当前论文提问。
 
-**[下载 Windows 安装程序](https://github.com/zhanjinbin982-code/Paperpilot/releases/latest)** · [双栏翻译演示](#双栏翻译演示) · [从源码运行](#从源码运行)
+**[下载 Windows 安装程序](https://github.com/zhanjinbin982-code/Paperpilot/releases/download/v3.0.2/Paperpilot-Setup-Windows-x64.exe)** · [双栏翻译演示](#双栏翻译演示) · [从源码运行](#从源码运行)
 
 ## 双栏翻译演示
 
@@ -28,9 +28,12 @@
 
 ## 安装
 
+**自动更新从 3.0.2 开始提供。** 3.0.0 和 3.0.1 用户请先运行一次下方补丁。安装版启动时从 GitHub 检查新版，在后台下载并验证签名和 SHA-256，退出后安装。点击顶部「公告与更新」可以检查更新、立即升级并重启或关闭自动更新。网络连接失败时可在下次启动时重试。运行环境变化时请使用适配的完整安装程序。
+
+
 | 使用情况 | 下载 |
 | --- | --- |
-| 第一次安装，或旧版依赖不完整 | [Paperpilot-Setup-Windows-x64.exe](https://github.com/zhanjinbin982-code/Paperpilot/releases/latest/download/Paperpilot-Setup-Windows-x64.exe) |
+| 第一次安装，或旧版依赖不完整 | [Paperpilot-Setup-Windows-x64.exe](https://github.com/zhanjinbin982-code/Paperpilot/releases/download/v3.0.2/Paperpilot-Setup-Windows-x64.exe) |
 | 已通过安装向导装好旧版，且运行环境完整 | [Paperpilot-Update-Windows-x64.exe](https://github.com/zhanjinbin982-code/Paperpilot/releases/latest/download/Paperpilot-Update-Windows-x64.exe) |
 
 适用于 Windows 10/11 x64。完整安装包含 Python 依赖、WebView2 安装组件、版面模型、字体和英文 OCR。双击安装程序，完成后从开始菜单或桌面快捷方式打开。旧用户先退出 Paperpilot，再运行补丁，安装器会检查并复用已有依赖。

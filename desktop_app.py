@@ -20,6 +20,7 @@ from pdf_tools import DATA_DIR, examine_pdf, selected_pages
 from providers import PRESETS, available_models, chat, check_ollama_model, connection, load_profiles, ollama_models, reasoning_options, save_profiles
 from reading_library import ANNOTATION_COLORS, ReadingLibrary, release_number
 from translation_jobs import TranslationJobs
+from updater import RELEASES, Updater
 from windows_shortcut import desktop_directory, save_shortcut
 
 
@@ -123,6 +124,7 @@ class DesktopApi(WorkspaceTools):
         self._jobs = DesktopJobs()
         self._reading = ReadingLibrary(DATA_DIR)
         self._release = json.loads((ROOT / 'desktop' / 'release.json').read_text(encoding='utf-8'))
+        self._updater = Updater(ROOT, DATA_DIR, self._release['version'])
         self._papers = {}
         self._indexes = {}
         self._ocr = {}
@@ -591,6 +593,20 @@ class DesktopApi(WorkspaceTools):
         save_shortcut(desktop_directory() / 'Paperpilot.lnk', target, ('-E', '-B', ROOT / 'agent.py'), ROOT,
                       ROOT / 'desktop' / 'paperpilot.ico')
 
+    def prepare_update(self):
+        return self._updater.prepare()
+
+    def open_release_page(self):
+        os.startfile(RELEASES + '/latest')
+
+    def restart_for_update(self):
+        if not self._updater.pending:
+            raise ValueError('请先检查更新。')
+        if self._jobs.thread and self._jobs.thread.is_alive():
+            raise ValueError('请等待全文翻译结束。')
+        self._updater.restart = True
+        self._window.destroy()
+
     def _shutdown(self):
         running = self._jobs.thread and self._jobs.thread.is_alive()
         if running and not self._window.create_confirmation_dialog('退出 Paperpilot', '全文翻译仍在运行。退出会停止当前任务。'):
@@ -610,3 +626,9 @@ def main():
     api._window = window
     window.events.closing += api._shutdown
     webview.start(gui='edgechromium', icon=str(ROOT / 'desktop' / 'paperpilot.ico'))
+    if api._updater.restart or api._reading.preferences().get('auto_update', True):
+        try:
+            api._updater.launch()
+        except (OSError, ValueError):
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None, '无法启动更新，请重新打开 Paperpilot 后重试。', 'Paperpilot', 48)
