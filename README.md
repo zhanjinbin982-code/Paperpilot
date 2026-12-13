@@ -2,7 +2,15 @@
 
 面向 Windows 的 PDF 阅读与翻译工具。在同一窗口连续阅读原文、对照译文、做批注，并就当前论文提问。
 
-**[下载 Windows 安装程序](https://github.com/zhanjinbin982-code/Paperpilot/releases/latest)** · [全屏演示](#全屏演示) · [从源码运行](#从源码运行)
+**[下载 Windows 安装程序](https://github.com/zhanjinbin982-code/Paperpilot/releases/latest)** · [双栏翻译演示](#双栏翻译演示) · [从源码运行](#从源码运行)
+
+## 双栏翻译演示
+
+下面是沉浸全屏中的原文与译文对照。左侧是 PLOS 已发表文章的英文原版，右侧是对应页的中文节译。开启「联动滚动」，一侧滚动时另一侧会跟到同一页。
+
+![Paperpilot 全屏双栏对照，左侧英文原文，右侧中文译文](docs/screenshots/dual-translation.png)
+
+可用[英文节选 PDF](docs/demo/kass-2016-en-excerpt.pdf)和[中文节译 PDF](docs/demo/kass-2016-zh-excerpt.pdf)试用。先打开英文 PDF，在「全文翻译」里点「选择译文 PDF」载入中文版，再点「沉浸阅读」进入全屏。中文节译由项目演示制作，包含原文前两页中的部分内容。
 
 ## 全屏演示
 
