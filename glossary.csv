@@ -1,0 +1,9 @@
+source,target,tgt_lng
+confidence interval,置信区间,zh-CN
+standard deviation,标准差,zh-CN
+mean absolute error,平均绝对误差,zh-CN
+root-mean-square error,均方根误差,zh-CN
+statistical significance,统计显著性,zh-CN
+ablation study,消融实验,zh-CN
+sensitivity analysis,敏感性分析,zh-CN
+convergence rate,收敛速率,zh-CN

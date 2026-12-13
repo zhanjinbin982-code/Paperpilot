@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self'; script-src 'self'">
+  <title>Paperpilot · 论文工作台</title>
+  <link rel="icon" href="app-icon.png">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="vendor/app-craft-pro/windows-glass.css">
+  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <script defer src="vendor/markdown-it/markdown-it.min.js"></script>
+  <script defer src="vendor/katex/katex.min.js"></script>
+  <script defer src="answer_markdown.js"></script>
+  <script defer src="answer_chat.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="pdf_viewer.js"></script>
+  <script defer src="annotations.js"></script>
+  <script defer src="reader_layout.js"></script>
+  <script defer src="studio_motion.js"></script>
+  <script defer src="reading_companion.js"></script>
+  <script defer src="reading.js"></script>
+
+  <link rel="stylesheet" href="workspace.css">
+  <script defer src="workspace.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body class="welcome">
+  <svg class="ui-symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-reader" viewBox="0 0 24 24"><path d="M12 6.5C9 4.6 6.3 4.5 3 5.5v13c3.3-1 6-.9 9 1 3-1.9 5.7-2 9-1v-13c-3.3-1-6-.9-9 1Z"/><path d="M12 6.5v13"/></symbol>
+    <symbol id="icon-translate" viewBox="0 0 24 24"><path d="M4 6h12m-6-2v2m3.5 0A13 13 0 0 1 5 16m2-6a13 13 0 0 0 5 5m1 5 4-9 4 9m-6.8-3h5.6"/></symbol>
+    <symbol id="icon-library" viewBox="0 0 24 24"><rect x="3.5" y="5" width="4" height="14" rx="1"/><rect x="9.5" y="5" width="4" height="14" rx="1"/><path d="m16 6 3-.7 3 13-3 .7Z"/></symbol>
+    <symbol id="icon-history" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .9 7M4 5v5h5m3-2v4l3 2"/></symbol>
+    <symbol id="icon-glossary" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8m-8 4h8m-8 4h4"/></symbol>
+    <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="var(--surface)"/><circle cx="16" cy="12" r="2" fill="var(--surface)"/><circle cx="8" cy="17" r="2" fill="var(--surface)"/></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 9a2.5 2.5 0 1 1 4.3 1.8c-1.4 1.1-1.8 1.7-1.8 2.7m0 3h.01"/></symbol>
+    <symbol id="icon-appearance" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></symbol>
+    <symbol id="icon-open" viewBox="0 0 24 24"><path d="M20 9V7a2 2 0 0 0-2-2h-5l-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 1.9-1.5L22 11H7l-2 7"/></symbol>
+  </svg>
+  <aside id="app-sidebar" class="sidebar">
+    <div class="brand"><img class="brand-icon" src="app-icon.png" alt=""><span>Paperpilot</span></div>
+    <nav aria-label="工作区">
+      <div class="nav-group">
+        <button data-view="reader" class="selected"><svg class="ui-icon" aria-hidden="true"><use href="#icon-reader"/></svg>论文阅读</button>
+        <button data-view="translate"><svg class="ui-icon" aria-hidden="true"><use href="#icon-translate"/></svg>批量翻译</button>
+        <button data-view="library"><svg class="ui-icon" aria-hidden="true"><use href="#icon-library"/></svg>文献库</button>
+      </div>
+      <div class="nav-group secondary">
+        <button data-view="history"><svg class="ui-icon" aria-hidden="true"><use href="#icon-history"/></svg>任务历史</button>
+        <button data-view="glossary"><svg class="ui-icon" aria-hidden="true"><use href="#icon-glossary"/></svg>术语与提示词</button>
+        <button data-view="settings"><svg class="ui-icon" aria-hidden="true"><use href="#icon-settings"/></svg>模型设置</button>
+        <button data-view="help"><svg class="ui-icon" aria-hidden="true"><use href="#icon-help"/></svg>使用帮助</button>
+      </div>
+    </nav>
+    <button id="open-sidebar-paper" class="sidebar-document"><svg class="ui-icon file-mark" aria-hidden="true"><use href="#icon-reader"/></svg><span><small>当前论文</small><strong id="sidebar-paper">打开 PDF</strong></span></button>
+  </aside>
+
+  <main class="main">
+    <header class="toolbar"><div class="toolbar-leading"><button id="sidebar-toggle" class="button quiet square" type="button" aria-label="收起侧栏" aria-controls="app-sidebar" aria-expanded="true" title="收起侧栏"><span class="sidebar-glyph" aria-hidden="true"></span></button><span id="breadcrumb">论文阅读</span><button class="button quiet" id="quick-open" aria-haspopup="dialog">搜索与操作 <kbd>Ctrl K</kbd></button></div><div class="toolbar-actions"><button id="release-open" class="button quiet" type="button" title="查看当前版本的更新公告">公告<span id="release-unread" class="dot" aria-label="有新公告" hidden></span></button><button id="appearance-open" class="button quiet"><svg class="ui-icon" aria-hidden="true"><use href="#icon-appearance"/></svg>阅读外观</button><button id="active-model" class="model-pill" title="打开模型设置"><span class="dot"></span><span id="active-model-name">正在读取模型</span><span aria-hidden="true">›</span></button></div></header>
+
+    <section id="view-translate" class="view scroll-view" hidden>
+      <div class="view-heading"><h1>批量翻译</h1><p>保留 PDF 原版布局，导出中文与双语译文。</p></div>
+      <div class="overview">
+        <article class="card job-form">
+          <div class="card-title"><h2>源文档</h2><button id="pick-files" class="button">选择 PDF</button></div>
+          <button id="empty-files" class="drop-card"><span class="document-illustration" aria-hidden="true">▤</span><strong>添加论文 PDF</strong><small>支持同时添加多个文件</small></button>
+          <div id="file-list" class="files" hidden></div>
+          <label class="field-stack">翻译页码<input id="page-spec" placeholder="留空翻译全文，或输入 1,3-5"></label>
+          <div class="actions"><button id="start-job" class="button primary">开始翻译 <span aria-hidden="true">→</span></button><button id="cancel-job" class="button" hidden>取消任务</button><button id="preview-pdf" class="button quiet" disabled>预览提取</button></div>
+        </article>
+        <div class="right-stack">
+          <article class="card"><div class="card-title"><h2>任务进度</h2><span id="job-percent" class="progress-value">0%</span></div>
+            <div class="progress-track"><div id="job-progress"></div></div><strong id="job-title">等待任务</strong><p id="job-status" class="compact">开始翻译后，这里会显示当前处理阶段。</p>
+          </article>
+          <article class="card"><div class="card-title"><h2>最近任务</h2><button data-go="history" class="button quiet">全部记录</button></div><div id="recent-jobs"></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-reader" class="view fit-view">
+      <nav id="paper-tabs" aria-label="已打开的论文" hidden></nav>
+      <div class="view-heading inline reader-heading">
+        <div class="reader-heading-text"><h1 id="reader-heading">论文阅读</h1><p id="reader-title">打开论文，从正文、摘要或笔记开始。</p></div>
+        <div class="reader-header-actions">
+          <div id="companion" class="companion-anchor" hidden>
+            <button id="companion-toggle" class="companion-toggle" aria-label="柯基阅读伙伴" aria-expanded="false" aria-controls="companion-panel"><img class="companion-avatar" src="corgi.png" alt=""><span id="reading-clock" hidden>00:00</span><span id="companion-name">墨墨</span></button>
+            <aside id="companion-panel" class="companion-panel" hidden>
+              <div class="card-title"><h2>墨墨 <small>柯基阅读伙伴</small></h2><button id="companion-close" class="button square quiet" aria-label="关闭阅读伙伴">×</button></div>
+              <p id="companion-message" role="status">我在这儿。打开一篇论文，一起读吧。</p>
+              <div class="actions"><button id="companion-tip" class="button">说点别的</button><button id="companion-weather" class="button quiet">看天气</button><button id="companion-pause" class="button quiet">暂停计时</button></div>
+              <form id="companion-form" class="search-form"><input id="companion-question" aria-label="向墨墨提问" placeholder="问墨墨一个论文问题" maxlength="300"><button type="submit" class="button primary">发送</button></form>
+            </aside>
+          </div>
+          <button id="reader-compare" class="button" aria-pressed="false" aria-controls="translated-card" title="全文翻译与双栏对照" disabled>全文翻译</button><button id="reader-tools" class="button" aria-pressed="true" disabled>工具</button><button id="reader-chat" class="button" aria-pressed="false" disabled>问答</button><button id="reader-focus" class="button" aria-pressed="false" disabled>沉浸阅读</button><button id="reader-open" class="button primary"><svg class="ui-icon" aria-hidden="true"><use href="#icon-open"/></svg>打开 PDF</button>
+        </div>
+      </div>
+      <div id="reader-layout" class="reader-layout">
+        <div id="pdf-workspace" class="pdf-workspace">
+        <article class="card paper-card">
+          <div class="reader-controls"><button id="page-prev" class="button square" aria-label="上一页">‹</button><label class="page-input"><input id="page-number" type="number" min="1" value="1" aria-label="页码"><span id="page-total">/ —</span></label><button id="page-next" class="button square" aria-label="下一页">›</button><span class="stretch"></span><select id="page-zoom" aria-label="缩放"><option value="fit">适应宽度</option><option value="page">适应整页</option><option value="700">常规</option><option value="875">放大</option><option value="1050">更大</option></select><button id="follow-toggle" class="button" aria-pressed="false" title="开启后，拖选正文会通过当前模型自动翻译">跟随翻译</button><button id="mark-toggle" class="button quiet" aria-controls="mark-bar" aria-pressed="false">标注</button><button id="page-ocr" class="button quiet">识别本页</button></div>
+          <div id="mark-bar" hidden class="annotation-toolbar" role="group" aria-label="PDF 标注工具"><button class="button quiet" data-paper-tool="select" aria-pressed="true">选词</button><button class="button quiet" data-paper-tool="highlight" aria-pressed="false" title="拖选文字即保存高亮">高亮</button><button class="button quiet" data-paper-tool="ink" aria-pressed="false">画笔</button><button class="button quiet" data-paper-tool="eraser" aria-pressed="false" title="点一下即可擦除该标注或笔迹">橡皮</button><button id="pen-settings" class="button quiet mark-label" title="高亮颜色、画笔颜色和粗细">配色</button><button id="page-comment" class="button quiet" title="对选区或当前页写批注">批注</button><span class="stretch"></span><button id="undo-ink" class="button quiet mark-history" aria-label="撤销标注" title="撤销标注 · Ctrl+Z">↶</button><button id="redo-mark" class="button quiet mark-history" aria-label="重做标注" title="重做标注 · Ctrl+Y">↷</button><button id="clear-page-marks" class="button quiet" title="清除本页所有标注">清本页</button><button id="export-annotations" class="button quiet" title="导出带标注的 PDF 副本">导出</button></div>
+          <div id="paper-scroll" class="paper-scroll pdf-scroll" tabindex="0" aria-label="原文 PDF"><div id="paper-empty" class="reader-empty"><div id="paper-ribbon" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="landing"><h2>Paperpilot</h2><p>打开论文，开始阅读与提问。</p><div class="launch-actions"><button class="button primary" data-action="paper-open"><svg class="ui-icon" aria-hidden="true"><use href="#icon-open"/></svg>打开 PDF</button><button class="button" id="landing-library">文献库</button></div>
+          <div id="recent-reading" hidden><h3>最近阅读</h3><div id="recent-links"></div></div></div></div><div id="original-pages" class="pdf-pages" data-tool="select"></div></div>
+          <div id="reader-status" class="reader-footer">使用滚轮连续阅读。</div>
+        </article>
+        <div id="resize-compare" class="pane-divider vertical" role="separator" tabindex="0" aria-label="调整原文和译文宽度" aria-orientation="vertical" aria-controls="translated-card" title="拖动调整原文和译文宽度，双击恢复" hidden></div>
+        <article id="translated-card" class="card paper-card translated-card" aria-label="译文 PDF" hidden>
+          <div class="reader-controls compare-controls"><strong>译文 PDF</strong><span class="stretch"></span><span id="compare-page" class="muted"></span><select id="compare-zoom" aria-label="译文缩放" disabled><option value="fit">适应宽度</option><option value="page">适应整页</option><option value="700">常规</option><option value="875">放大</option><option value="1050">更大</option></select><button id="compare-link" class="button" aria-pressed="true" disabled>联动滚动</button></div>
+          <div class="annotation-toolbar compare-options"><button id="compare-import" class="button quiet">选择译文 PDF</button><button id="reader-full-open" class="button quiet" hidden>在外部打开 ↗</button></div>
+          <div id="compare-mark-tools" class="annotation-toolbar" role="group" aria-label="译文标注工具" hidden><button class="button quiet" data-paper-tool="select" aria-pressed="true">选词</button><button class="button quiet" data-paper-tool="highlight" aria-pressed="false">高亮</button><button class="button quiet" data-paper-tool="ink" aria-pressed="false">画笔</button><button class="button quiet" data-paper-tool="eraser" aria-pressed="false">橡皮</button><button id="compare-comment" class="button quiet">批注</button><button id="compare-note-export" class="button quiet">导出标注</button></div>
+          <div id="compare-scroll" class="paper-scroll pdf-scroll" tabindex="0" aria-label="译文 PDF 页面">
+            <div id="compare-empty" class="reader-empty"><div><h2>全文翻译</h2><p id="reader-full-text" aria-live="polite">生成译文或选择已有译文 PDF。</p></div><progress id="reader-full-progress" max="100" value="0" aria-label="全文翻译进度" hidden></progress><div class="actions"><button id="reader-full-start" class="button primary" disabled>译全文</button><button id="reader-full-cancel" class="button" hidden>取消任务</button></div></div>
+            <div id="compare-pages" class="pdf-pages"></div>
+          </div>
+          <div id="compare-status" class="reader-footer">按原文页码对照。</div>
+        </article>
+        </div>
+        <div id="resize-inspector" class="pane-divider vertical" role="separator" tabindex="0" aria-label="调整右栏宽度" aria-orientation="vertical" aria-controls="reader-inspector" title="拖动调整右栏宽度，双击恢复"></div>
+        <aside id="reader-inspector" class="card reader-inspector" aria-label="阅读工具">
+          <div class="inspector-tabs" role="tablist" aria-label="阅读工具">
+            <span class="inspector-lens" aria-hidden="true"></span>
+            <button id="reader-tab-info" role="tab" data-pane="info" aria-controls="reader-pane-info" aria-selected="true">论文</button><button id="reader-tab-translate" role="tab" data-pane="translate" aria-controls="reader-pane-translate" aria-selected="false" tabindex="-1">划词</button><button id="reader-tab-notes" role="tab" data-pane="notes" aria-controls="reader-pane-notes" aria-selected="false" tabindex="-1">笔记<span id="note-count" hidden></span></button><button id="reader-tab-find" role="tab" data-pane="find" aria-controls="reader-pane-find" aria-selected="false" tabindex="-1">查找</button>
+          </div>
+          <section id="reader-pane-info" role="tabpanel" aria-labelledby="reader-tab-info" class="inspector-pane">
+            <p id="paper-info-empty" class="muted">打开 PDF 后可查看论文信息与摘要。</p>
+            <div id="paper-information" hidden>
+              <h2 id="paper-info-title"></h2><dl id="paper-metadata" class="paper-metadata"></dl>
+              <details id="original-abstract" class="inspector-details" hidden><summary>原文摘要</summary><p id="original-abstract-text"></p></details>
+              <details id="paper-outline" class="inspector-details" hidden><summary>PDF 目录</summary><div id="outline-links" class="outline-links"></div></details>
+              <div class="card-title brief-title"><h2>智能摘要</h2><button id="paper-summarize" class="button" title="用当前模型生成摘要">生成摘要</button></div>
+              <div id="summary-text" class="message-body summary-text" aria-live="polite"><p>按研究问题、方法、发现与局限整理，并链接原文页码。</p></div>
+              <div id="brief-actions" class="actions" hidden><button id="brief-question" class="button quiet">追问实验依据</button></div>
+            </div>
+          </section>
+          <section id="reader-pane-translate" role="tabpanel" aria-labelledby="reader-tab-translate" class="inspector-pane selection-card" hidden>
+            <textarea id="selection-text" aria-label="所选原文" placeholder="拖选 PDF 原文，也可以粘贴文字。"></textarea><div class="actions"><button id="translate-selection" class="button primary" disabled>翻译</button><button id="annotate-selection" class="button" disabled>添加批注</button><button id="ask-selection" class="button quiet" disabled>追问</button><button id="copy-selection" class="button quiet" disabled>复制译文</button></div><div id="selection-result" class="document-answer muted" aria-live="polite">划词译文会显示在这里。</div>
+          </section>
+          <section id="reader-pane-notes" role="tabpanel" aria-labelledby="reader-tab-notes" class="inspector-pane" hidden><div class="card-title"><h2>阅读笔记</h2><button id="note-options" class="button quiet">整理与导出</button><button id="new-note" class="button" disabled>＋ 新建</button></div><div id="notes-list" class="notes-list"></div></section>
+          <section id="reader-pane-find" role="tabpanel" aria-labelledby="reader-tab-find" class="inspector-pane" hidden><h2>在论文中查找</h2><form id="paper-search" class="search-form"><input id="paper-query" aria-label="查找词语" maxlength="160" placeholder="关键词、作者或术语" disabled><button id="find-paper" class="button primary" type="submit" disabled>查找</button></form><div id="search-results" class="search-results" aria-live="polite"></div></section>
+          <div id="resize-chat" class="pane-divider horizontal" role="separator" tabindex="0" aria-label="调整阅读工具和问答高度" aria-orientation="horizontal" aria-controls="reader-chat-dock" title="拖动调整问答高度，双击恢复" hidden></div>
+          <section id="reader-chat-dock" aria-label="论文问答" hidden><div class="dock-heading"><h2>论文问答</h2><div class="actions"><button id="chat-history" class="button quiet">历史</button><button id="new-chat" class="button quiet">新对话</button><button id="dock-close" class="button square quiet" aria-label="收起问答">×</button></div></div></section>
+        </aside>
+      </div>
+      <div id="immersive-actions" class="immersive-actions" hidden><button id="immersive-appearance" class="button" aria-label="阅读外观"><svg class="ui-icon" aria-hidden="true"><use href="#icon-appearance"/></svg></button><button id="immersive-exit" class="button">退出全屏 · Esc</button></div>
+    </section>
+
+    <div id="chat-parking" hidden>
+      <div id="chat-content" class="chat-content"><div id="chat-scroll" class="chat-scroll"><div id="messages" class="chat-column">
+        <div id="chat-welcome" class="chat-welcome"><h2>从哪里开始？</h2><button id="context-question" class="button" hidden></button><div class="suggestions"><button data-question="这篇论文主要解决什么问题？">研究问题 <span>↗</span></button><button data-question="作者如何验证提出的方法？">实验方法 <span>↗</span></button><button data-question="总结主要结果和局限性。">结果与局限 <span>↗</span></button></div></div>
+      </div></div>
+      <div class="composer-wrap"><div class="winter-flurry" aria-hidden="true"><i></i><i></i></div><div class="chat-column">
+        <form id="chat-form" class="composer"><div id="chat-quote" class="quote-chip" hidden><span></span><button type="button" id="remove-quote" aria-label="移除引用">×</button></div><textarea id="chat-input" rows="2" maxlength="4500" placeholder="向当前论文提问…" aria-label="论文问题"></textarea>
+          <div class="composer-actions"><button type="button" id="crop-page" class="button quiet" title="框选原文区域提问">截图</button><button type="button" id="attach-page" class="button quiet" aria-pressed="false">＋ 附上页图</button><span id="attachment-label" class="muted"></span><span class="stretch"></span><select id="chat-effort" aria-label="问答推理强度" title="问答推理强度。较高强度可能更慢，并消耗更多模型额度。" disabled><option value="default">模型默认</option></select><button id="send-chat" type="submit" class="button primary send" aria-label="发送问题" disabled>↑</button><button id="stop-chat" type="button" class="button send" aria-label="停止生成" title="停止生成" hidden><span aria-hidden="true"></span></button></div>
+        </form><p id="chat-status" class="composer-caption">回答中的页码可以打开原文。</p>
+      </div></div></div>
+    </div>
+
+    <section id="view-library" class="view fit-view" hidden>
+      <div class="view-heading inline"><h1>文献库</h1><div class="actions"><input id="library-filter" type="search" aria-label="搜索文献" placeholder="搜索标题、作者或标签"><button id="library-tools" class="button">备份与恢复</button><button id="library-compare" class="button">对比文献</button><button id="library-open" class="button primary">＋ 导入 PDF</button></div></div>
+      <div class="card catalog">
+        <aside class="catalog-collections" aria-label="分类"><div class="catalog-heading"><h2>分类</h2><button id="collection-new" class="button square quiet" aria-label="新建分类">＋</button></div><div id="library-collections"></div><button id="collection-edit" class="button quiet" hidden>管理当前分类</button></aside>
+        <div class="catalog-list"><div class="catalog-heading"><h2 id="library-list-title">所有文献</h2><span id="library-count" class="muted"></span></div><div class="catalog-table-wrap"><table class="catalog-table" aria-label="文献列表"><colgroup><col><col class="catalog-author-col"><col class="catalog-year-col"></colgroup><thead><tr><th scope="col"><button data-sort="title">标题</button></th><th scope="col"><button data-sort="author">作者</button></th><th scope="col"><button data-sort="year">年份</button></th></tr></thead><tbody id="library-list"></tbody></table><p id="library-empty" class="catalog-empty" hidden></p></div></div>
+        <aside class="catalog-details" aria-label="文献题录"><div class="catalog-heading"><h2>题录</h2></div><p id="catalog-empty" class="catalog-empty">选择文献查看题录。</p><form id="catalog-form" hidden>
+          <button id="catalog-read" type="button" class="button primary">继续阅读</button>
+          <label class="field-stack">标题<input id="catalog-title" required maxlength="1000"></label><label class="field-stack">作者<input id="catalog-author" maxlength="1000"></label>
+          <label class="field-stack">年份<input id="catalog-year" maxlength="4" inputmode="numeric" pattern="[0-9]{4}"></label><label class="field-stack">期刊<input id="catalog-journal" maxlength="1000"></label><label class="field-stack">DOI<input id="catalog-doi" maxlength="1000"></label><label class="field-stack">标签<input id="catalog-tags" maxlength="1000" placeholder="用逗号分隔"></label>
+          <fieldset id="catalog-membership" hidden><legend>所属分类</legend><div id="catalog-collection-fields"></div></fieldset><button class="button" type="submit">保存题录</button>
+        </form></aside>
+      </div>
+    </section>
+
+    <section id="view-history" class="view scroll-view" hidden>
+      <div class="view-heading inline"><div><h1>任务历史</h1><p>查看译文、提取记录和质量抽查。</p></div><button id="open-output" class="button">打开输出目录</button></div><article class="card"><div id="history-list"></div></article>
+    </section>
+
+    <section id="view-glossary" class="view scroll-view" hidden>
+      <div class="view-heading"><h1>术语与提示词</h1><p>为之后的翻译维护固定译法。</p></div><article class="card glossary-card"><div class="card-title"><h2>术语表</h2><button id="open-prompt" class="button">编辑全文翻译提示词</button></div><label class="field-stack">CSV 格式 <span class="muted">source,target,tgt_lng</span><textarea id="glossary" rows="16" spellcheck="false"></textarea></label><button id="save-glossary" class="button primary">保存术语表</button></article>
+    </section>
+
+    <section id="view-settings" class="view scroll-view" hidden>
+      <div class="view-heading inline"><div><h1>模型设置</h1><p>为翻译、摘要和论文问答配置模型服务。</p></div><div class="actions"><button class="button quiet" data-go="help">百炼 API Key 获取指南</button><button id="usage-open" class="button">使用统计</button><button id="create-shortcut" class="button">创建桌面快捷方式</button></div></div>
+      <div class="settings-layout"><article class="card provider-card"><h2>模型服务</h2><div id="providers"></div></article><article class="card"><div class="card-title"><h2 id="provider-name">连接配置</h2><span id="provider-active" class="tag"></span></div><p id="provider-hint" class="compact"></p>
+        <label class="field-stack">基础地址<input id="endpoint" type="url" spellcheck="false"></label><label class="field-stack">模型名称<input id="model" spellcheck="false" placeholder="选择候选模型或输入完整名称"></label>
+        <div class="model-choices"><select id="model-list" aria-label="选择候选模型"></select><button id="refresh-model-list" class="button" type="button">刷新模型列表</button></div><p id="model-list-status" class="model-list-status muted" role="status"></p>
+        <div id="api-settings" hidden><label class="field-stack">API Key<input id="api-key" type="password" placeholder="输入你的密钥" spellcheck="false" autocomplete="off"></label><div class="key-options"><label><input id="remember-key" type="checkbox" checked>在此 Windows 账户加密保存</label><label><input id="reveal-key" type="checkbox">显示输入</label><button id="clear-key" class="button quiet" hidden>清除已保存密钥</button></div></div>
+        <div class="actions"><button id="save-model" class="button primary">保存并使用</button><button id="test-model" class="button">测试连接</button></div><p id="model-status" class="compact" role="status">保存后将应用到各工作区。</p></article></div>
+    </section>
+
+    <section id="view-help" class="view scroll-view" hidden>
+      <div class="view-heading inline"><div><h1>使用帮助</h1><p>开通百炼、领取学生权益、连接模型和开始阅读。</p></div><div class="actions"><button id="onboarding-replay" class="button primary">新手引导</button><button id="help-release" class="button">版本公告</button><button class="button" data-go="settings">打开模型设置</button></div></div>
+      <div class="overview">
+        <article class="card">
+          <div class="card-title"><h2>配置百炼 API Key</h2></div>
+          <ol class="help-steps">
+            <li><strong>开通阿里云百炼</strong><p>登录阿里云，完成实名认证，在百炼控制台选择「华北2（北京）」并开通服务。</p><button class="button help-step-link" data-help-link="bailian-console">打开阿里云百炼控制台 ↗</button></li>
+            <li><strong>创建并保存密钥</strong><p>进入「API Key」页面，点击「创建 API Key」，选择对应业务空间。创建后立即复制完整密钥，并从同一工作空间复制 OpenAI 兼容基础地址。</p><button class="button primary help-step-link" data-help-link="bailian-create-key">前往北京地域创建 API Key ↗</button></li>
+            <li><strong>连接 Paperpilot</strong><p>在「模型设置」选择「Qwen API · 阿里云百炼」，填入密钥、基础地址和完整模型 Code。点击「测试连接」，成功后点击「保存并使用」。勾选加密保存后，下次无需重新输入。</p></li>
+          </ol>
+          <div class="actions help-links"><button class="button" data-help-link="bailian-key">百炼官方教程 ↗</button><button class="button" data-help-link="rednote">小红书 · 大模型调用入门 ↗</button></div>
+        </article>
+        <article class="card help-quota">
+          <div class="card-title"><h2>新人免费额度</h2></div>
+          <p>实名认证后首次开通百炼，系统会自动发放华北2（北京）的新人免费额度。提供试用额度的模型通常各有 100 万 Token，一般有效期为 90 天。</p>
+          <p>同一模型的不同快照按各自的模型 Code 核算。请在百炼控制台的「免费额度」页面按完整 Code 查询剩余额度和到期时间。</p>
+          <p>只用免费额度时，可以给目标模型开启「用完即停」。额度耗尽时，百炼会停止调用。</p>
+          <div class="actions help-links"><button class="button" data-help-link="bailian-quota-console">打开免费额度页 ↗</button><button class="button" data-help-link="bailian-quota">额度与用完即停规则 ↗</button></div>
+          <div class="card-title student-help-title"><h2>云工开物学生权益</h2></div>
+          <p>符合条件的在校生完成阿里云学生认证后，可到「学生权益」申请 300 元抵扣券。领取资格和适用账单以官网显示为准。</p>
+          <div class="actions help-links"><button class="button" data-help-link="student-voucher">打开云工开物 ↗</button></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="release-dialog" aria-labelledby="release-title"><div class="card-title"><h2 id="release-title">更新公告</h2><form method="dialog"><button class="button quiet square" aria-label="关闭更新公告">×</button></form></div><p id="release-version" class="muted"></p><ul id="release-changes"></ul><form method="dialog" class="actions"><button type="button" id="update-check" class="button">检查本地更新包</button><button class="button primary">知道了</button></form></dialog>
+
+  <dialog id="onboarding" aria-labelledby="onboarding-title">
+    <header class="guide-header"><span class="mark" aria-hidden="true"></span><div><h2 id="onboarding-title">Paperpilot 新手引导</h2><p>阅读、标注、翻译和问答</p></div></header>
+    <div class="guide-layout">
+      <nav class="guide-navigation" aria-label="引导步骤">
+        <button type="button" data-guide-step="0"><span aria-hidden="true">1</span>功能速览</button>
+        <button type="button" data-guide-step="1"><span aria-hidden="true">2</span>新人免费额度</button>
+        <button type="button" data-guide-step="2"><span aria-hidden="true">3</span>学生专属权益</button>
+        <button type="button" data-guide-step="3"><span aria-hidden="true">4</span>连接模型</button>
+        <button type="button" data-guide-step="4"><span aria-hidden="true">5</span>开始阅读</button>
+      </nav>
+      <div id="guide-content" class="guide-content">
+        <section data-guide-panel="0">
+          <h3 tabindex="-1">用一篇 PDF 开始</h3>
+          <dl class="guide-tips"><div><dt>读论文</dt><dd>点击「打开 PDF」，用滚轮跨页。再次启动会回到上次的论文和页码。</dd></div><div><dt>划词与标注</dt><dd>拖选正文可高亮、划线或写批注。点已有标注可以改色或删除，按 Ctrl+Z 可撤销。</dd></div><div><dt>原文与译文对照</dt><dd>用「全文翻译」生成译文，或载入已有译文 PDF，两栏可以联动滚动。</dd></div><div><dt>向论文提问</dt><dd>连接模型后，点「问答」提问。回答里的页码可跳回原文。</dd></div></dl>
+          <button id="guide-practice" type="button" class="button primary">打开示例 PDF 练习</button>
+        </section>
+        <section data-guide-panel="1" hidden>
+          <h3 tabindex="-1">开通百炼，获得 90 天新人额度</h3>
+          <ol class="guide-instructions"><li>注册阿里云并完成实名认证，然后进入百炼控制台，选择「华北 2（北京）」。符合条件的新人额度会自动发放。</li><li>打开「免费额度」，用完整模型 Code 查余量和到期时间。支持试用的模型通常各有 100 万 Token。</li><li>只想用赠送额度时，给目标模型开启「用完即停」。</li></ol>
+          <div class="actions"><button type="button" class="button" data-help-link="bailian-console">开通百炼 ↗</button><button type="button" class="button" data-help-link="bailian-quota-console">查看免费额度 ↗</button><button type="button" class="button quiet" data-help-link="bailian-quota">额度规则 ↗</button></div>
+        </section>
+        <section data-guide-panel="2" hidden>
+          <h3 tabindex="-1">在校生可申请 300 元抵扣券</h3>
+          <ol class="guide-instructions"><li>用同一个阿里云账号打开云工开物的「学生权益」，点「我是学生」下的「立即申请」。</li><li>按官网提示完成学生身份认证并领取。活动名额、资格和适用商品以领取页为准。</li></ol>
+          <p>学生券可抵扣符合规则的账单。开启「用完即停」时，免费额度耗尽会停止调用。</p>
+          <div class="actions"><button type="button" class="button" data-help-link="student-voucher">前往学生权益 ↗</button><button type="button" class="button quiet" data-help-link="bailian-billing">查看抵扣规则 ↗</button></div>
+        </section>
+        <section data-guide-panel="3" hidden>
+          <h3 tabindex="-1">把百炼接入 Paperpilot</h3>
+          <ol class="guide-instructions"><li>在北京地域的 API Key 页面创建通用密钥。立即复制完整 Key，并从同一工作空间复制 OpenAI 兼容基础地址。</li><li>打开「模型设置」，选择「Qwen API · 阿里云百炼」，填写基础地址、API Key 和有额度的完整模型 Code。</li><li>点击「测试连接」和「保存并使用」。已使用 Ollama 或其他服务的用户也可以在模型设置中选择对应服务。</li></ol>
+          <div class="actions"><button type="button" class="button" data-help-link="bailian-create-key">创建 API Key ↗</button><button type="button" class="button quiet" data-help-link="bailian-key">官方 API Key 指南 ↗</button></div>
+        </section>
+        <section data-guide-panel="4" hidden>
+          <h3 tabindex="-1">从第一篇论文开始</h3>
+          <p>阅读 PDF 可以直接开始。使用翻译和问答前，请先连接模型。</p>
+          <div class="actions"><button id="guide-open-pdf" type="button" class="button primary">打开我的 PDF</button><button id="guide-go-settings" type="button" class="button">打开模型设置</button></div>
+        </section>
+      </div>
+    </div>
+    <footer class="guide-footer"><button id="guide-dismiss" type="button" class="button quiet">跳过引导</button><span class="stretch"></span><button id="guide-back" type="button" class="button" hidden>上一步</button><button id="guide-next" type="button" class="button primary">下一步 →</button></footer>
+  </dialog>
+
+  <dialog id="collection-dialog" aria-labelledby="collection-dialog-title"><form id="collection-form"><div class="card-title"><h2 id="collection-dialog-title">新建分类</h2><button id="collection-close" class="button square quiet" type="button" aria-label="关闭">×</button></div><label class="field-stack">分类名称<input id="collection-name" required maxlength="70"></label><p id="collection-confirmation" class="muted" hidden>移除这个分类后，里面的文献仍可在「所有文献」中找到。</p><div class="actions"><button id="collection-save" class="button primary" type="submit">保存</button><button id="collection-remove" class="button quiet" type="button" hidden>移除分类</button></div></form></dialog>
+  <dialog id="preview-dialog"><div class="card-title"><h2>提取预览</h2><form method="dialog"><button class="button square" aria-label="关闭">×</button></form></div><select id="preview-page" aria-label="预览页码"></select><pre id="preview-text"></pre></dialog>
+  <dialog id="appearance-dialog" aria-labelledby="appearance-title"><div class="card-title"><h2 id="appearance-title">阅读外观</h2><form method="dialog"><button class="button square quiet" aria-label="关闭">×</button></form></div><div class="theme-grid" role="group" aria-label="阅读主题"><button data-theme-choice="paper"><i></i>日光</button><button data-theme-choice="white"><i></i>清白</button><button data-theme-choice="sepia"><i></i>暖色护眼</button><button data-theme-choice="green"><i></i>柔绿</button><button data-theme-choice="night"><i></i>夜间</button></div><div class="appearance-options"><label><input id="color-accessible" type="checkbox">红绿色觉辅助</label><label><input id="statusbar-visible" type="checkbox" checked>显示阅读状态栏</label><label><input id="companion-enabled" type="checkbox" checked>显示柯基阅读伙伴</label><label><input id="companion-bubbles-enabled" type="checkbox" checked>允许柯基主动冒泡</label><label>主动消息间隔<select id="bubble-interval"><option value="5">5 分钟</option><option value="10">10 分钟</option><option value="20">20 分钟</option><option value="30">30 分钟</option></select></label><label class="weather-city-field">天气城市（可选）<input id="weather-city" maxlength="60" placeholder="例如：成都" aria-describedby="weather-city-help"></label><p id="weather-city-help" class="weather-city-help">填写后向 Open-Meteo 查询该城市的天气。留空即关闭。<button type="button" class="button quiet" data-help-link="weather-source">Open-Meteo</button><button type="button" class="button quiet" data-help-link="weather-license">CC BY 4.0</button></p><label class="reminder-field">休息提醒<select id="reading-reminder"><option value="15">15 分钟</option><option value="25" selected>25 分钟</option><option value="45">45 分钟</option><option value="60">60 分钟</option></select></label><label><input id="resume-reading" type="checkbox" checked>启动时继续上次阅读</label></div></dialog>
+  <dialog id="note-dialog" aria-labelledby="note-title"><div class="card-title"><h2 id="note-title">批注</h2><form method="dialog"><button class="button square quiet" aria-label="关闭">×</button></form></div><form id="note-form"><blockquote id="note-quote" hidden></blockquote><label class="field-stack">批注内容<textarea id="note-text" rows="5" maxlength="4000" placeholder="写下这段内容的要点或疑问"></textarea></label><div class="mark-color-row"><span>颜色</span><div id="note-annotation-colors" class="mark-colors" role="group" aria-label="批注颜色"></div></div><p id="note-status" role="status"></p><div class="actions"><button id="note-save" type="submit" class="button primary">保存</button><button id="note-cancel" type="button" class="button">取消</button></div></form></dialog>
+  <dialog id="pen-settings-dialog" class="mark-dialog" aria-labelledby="pen-settings-title"><div class="card-title"><h2 id="pen-settings-title">标注配色</h2><form method="dialog"><button class="button quiet square" aria-label="关闭标注配色">×</button></form></div><div class="mark-color-row"><span>高亮颜色</span><div id="default-markup-colors" class="mark-colors" role="group" aria-label="默认高亮颜色"></div></div><div class="mark-color-row"><span>画笔颜色</span><div id="pen-colors" class="mark-colors" role="group" aria-label="画笔颜色"></div></div><label class="mark-color-row">画笔粗细<select id="pen-width"><option value="2">细</option><option value="3">中</option><option value="4">粗</option><option value="6">加粗</option></select></label></dialog>
+  <dialog id="clear-mark-dialog" class="mark-dialog" aria-labelledby="clear-mark-title"><h2 id="clear-mark-title">清除本页标注</h2><p id="clear-mark-text"></p><div class="actions"><form method="dialog"><button class="button">取消</button></form><button id="clear-mark-confirm" class="button primary" type="button">清除本页</button></div></dialog>
+  <aside id="annotation-float" class="annotation-float" aria-labelledby="annotation-float-title" hidden>
+    <div class="annotation-float-top"><strong id="annotation-float-title"></strong><span class="stretch"></span><div id="annotation-float-colors" class="mark-colors" role="group" aria-label="标注颜色"></div><select id="annotation-float-width" aria-label="笔迹粗细" hidden><option value="2">细</option><option value="3">中</option><option value="4">粗</option><option value="6">加粗</option></select><button id="annotation-float-close" class="button quiet" type="button" aria-label="关闭标注工具栏" title="关闭 · Esc">×</button></div>
+    <div class="annotation-float-actions"><div id="annotation-style-actions" role="group" aria-label="划词标注方式"><button class="button quiet" data-mark-style="highlight">高亮</button><button class="button quiet" data-mark-style="underline">下划线</button><button class="button quiet" data-mark-style="strikeout">删除线</button></div><button id="annotation-float-note" class="button quiet" type="button">批注</button><button id="annotation-float-translate" class="button quiet" type="button">翻译</button><button id="term-save" class="button quiet">加入术语</button><button id="smart-selection" class="button quiet">解释</button><button id="annotation-float-copy" class="button quiet" type="button">复制</button><button id="annotation-float-delete" class="button quiet mark-delete" type="button">删除标注</button></div>
+  </aside>
+  <aside id="follow-translation" class="follow-translation" aria-label="跟随译文" hidden><div class="card-title"><h2>划词译文</h2><button id="follow-close" class="button square quiet" aria-label="关闭跟随译文">×</button></div><div id="follow-result" aria-live="polite"></div><div class="actions"><button id="follow-copy" class="button quiet" disabled>复制译文</button><button id="follow-note" class="button quiet">添加批注</button></div></aside>
+  <aside id="release-bubble" class="glass-bubble release-bubble" aria-label="新版更新" hidden>
+    <img src="app-icon.png" alt="">
+    <div><strong id="release-bubble-title"></strong><p id="release-bubble-message" role="status"></p><button id="release-bubble-details" class="button quiet" type="button">查看全部更新 →</button></div>
+    <button type="button" id="release-bubble-close" class="button square quiet bubble-close" aria-label="关闭新版提示">×</button>
+  </aside>
+  <aside id="companion-bubble" class="glass-bubble companion-bubble" aria-label="柯基气泡" hidden>
+    <img src="corgi.png" alt="">
+    <div><strong id="companion-bubble-title"></strong><p id="companion-bubble-message" role="status"></p><div id="companion-bubble-actions" class="companion-bubble-actions" hidden><button id="companion-accept" class="button quiet" type="button"></button><button id="companion-decline" class="button quiet" type="button">暂不用</button></div></div>
+    <button type="button" id="companion-bubble-close" class="button square quiet bubble-close" aria-label="关闭柯基气泡">×</button>
+  </aside>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="quick-dialog" aria-label="搜索文献与操作"><input id="quick-query" placeholder="搜索文献、操作，或输入页码…" aria-label="搜索文献与操作" autocomplete="off"><div id="quick-results"></div></dialog>
+<dialog id="workspace-dialog"><div class="card-title"><h2 id="workspace-title"></h2><form method="dialog"><button class="button quiet square" aria-label="关闭">×</button></form></div><div id="workspace-body"></div></dialog>
+</body>
+</html>

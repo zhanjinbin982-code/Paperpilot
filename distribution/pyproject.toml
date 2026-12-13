@@ -1,0 +1,19 @@
+[project]
+name = "paperagent-windows"
+version = "1.0.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "pdf2zh-next==2.10.2",
+    "babeldoc==0.7.1",
+    "pymupdf==1.28.2",
+    "pywebview==6.2.1",
+]
+
+[tool.uv]
+environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+required-environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'"]
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+default = true

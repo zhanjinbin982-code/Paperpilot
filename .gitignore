@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+runtime/
+outputs/
+dist/
+*.exe
+*.log
+*.sqlite3*
+profiles.json
+credentials.json
+*.pem
+*.key
