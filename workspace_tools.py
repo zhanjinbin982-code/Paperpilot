@@ -93,6 +93,32 @@ class WorkspaceTools:
             rows = db.execute('SELECT * FROM replies WHERE document=? ORDER BY rowid', (document,))
             return [{**dict(row), 'pages': json.loads(row['pages'])} for row in rows]
 
+    def export_chat(self, document, thread):
+        paper = self._open_document(document)
+        with self._reading.connect() as db:
+            turns = db.execute(
+                'SELECT rowid, question, answer, page, model FROM replies '
+                'WHERE document=? AND thread=? ORDER BY rowid', (document, thread)
+            ).fetchall()
+        if not turns:
+            raise ValueError('这段对话还没有已完成的回答。')
+        stem = Path(paper['path']).stem[:80]
+        dest = self._choose(f"{stem}-问答-{turns[0]['rowid']}", '.md')
+        if not dest:
+            return False
+        parts = [f"# {paper['title']} · 论文问答"]
+        for number, turn in enumerate(turns, 1):
+            parts.append(f"## 第 {number} 轮 · 提问时第 {turn['page']} 页")
+            parts.append("**提问**")
+            parts.append(turn['question'])
+            parts.append(f"**回答 · {turn['model']}**")
+            parts.append(turn['answer'])
+        with TemporaryDirectory(dir=dest.parent) as tmp:
+            output = Path(tmp) / 'conversation.md'
+            output.write_text('\n\n'.join(parts) + '\n', encoding='utf-8', newline='\n')
+            output.replace(dest)
+        return True
+
     def export_notes(self, document, kind):
         paper = self._open_document(document)
         extension = '.docx' if kind == 'word' else '.md'

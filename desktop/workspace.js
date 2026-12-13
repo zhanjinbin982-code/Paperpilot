@@ -333,6 +333,19 @@ function initWorkspace() {
     const result = await call('check_local_update');
     if (result) $('release-version').textContent = result;
   });
+  bind('chat-export', 'click', async () => {
+    if (!state.paper || !state.turns.length) return toast('完成一轮问答后即可导出。');
+    if (state.asking) return toast('请等当前回答完成后再导出。');
+    const control = $('chat-export');
+    control.disabled = true;
+    try {
+      if (await call('export_chat', state.paper.id, state.thread)) {
+        toast('当前对话已保存为 Markdown。');
+      }
+    } finally {
+      control.disabled = false;
+    }
+  });
   bind('chat-history','click',chatHistory);
   bind('library-tools','click',libraryTools);
   bind('library-compare','click',compareLibrary);
